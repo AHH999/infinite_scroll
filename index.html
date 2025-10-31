@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    div p:nth-child(2n - 1) {
+        background: orange;
+    }
+
+    div p:nth-child(2n) {
+        background: red;
+    }
+</style>
+
+<body>
+    <div id="div" style="width: 200px;height: 400px;overflow: scroll;position: relative;">
+
+    </div>
+</body>
+
+</html>
+<script>
+    let nowScrollTop = 0;
+    let nextNum = 1;
+    let childrenHeight = 50;
+    const showItemNum = 10;
+    let startIndex = 0;
+    let startShowNum = 10
+    let divDom = document.getElementById("div");
+    let data = Array.from(Array(20000)).map((item, index) => {
+        return {
+            index: index,
+            name: `item_${index}`
+        }
+    })
+
+    let showItem = [];
+    //初始化显示列表
+    function renderItem() {
+        for (let index = startIndex; index < startShowNum; index++) {
+            const element = data[index];
+            const p = document.createElement("p");
+            p.innerText = element.name
+            p.style.margin = 0;
+            p.style.padding = 0;
+            p.style.width = "100%"
+            p.setAttribute("index", element.index)
+            p.style.position = "absolute"
+            p.style.top = `${element.index * childrenHeight}px`
+            p.style.height = `${childrenHeight}px`
+            p.style.textAlign = "center"
+            divDom.appendChild(p)
+            showItem.push({ index: element.index, dom: p })
+        }
+    }
+    renderItem()
+    function updataItem() {
+        let arr = []
+        for (let i = startIndex; i < startShowNum; i++) {
+            arr.push(data[i])
+        }
+        console.log(arr)
+        showItem.forEach((item, index) => {
+            const new_item = arr[index]
+            item.index = new_item.index
+            const dom = item.dom;
+            dom.innerText = new_item.name
+            dom.setAttribute("index", new_item.index)
+            dom.style.top = `${new_item.index * childrenHeight}px`
+        })
+    }
+    divDom.onscroll = function (t, e) {
+        const scrollTop = t.target.scrollTop
+        let scrollTopLength = Math.floor(scrollTop / childrenHeight)
+        startIndex = scrollTopLength;
+        startShowNum = scrollTopLength + showItemNum;
+        updataItem()
+        console.log("滚动")
+    }
+    divDom.onscrollend = function (t, e) {
+        // const scrollTop = t.target.scrollTop
+        // if (scrollTop == 0) {
+        //     startIndex = 0;
+        //     startShowNum = showItemNum;
+        //     updataItem()
+        //     return;
+        // }
+        // let scrollTopLength = Math.floor(scrollTop / childrenHeight)
+        // startIndex = scrollTopLength;
+        // startShowNum = scrollTopLength + showItemNum;
+        // updataItem()
+        console.log("滚动结束")
+    }
+</script>
